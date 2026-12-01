@@ -1,31 +1,46 @@
 # Mini-projet CI/CD
 
-Petite API Node.js 22, tests natifs, image Docker publiée sur GHCR et déploiement EC2 déclenché manuellement avec un SHA précis.
+Application simple **Next.js** : interface **React** (dossier `app/`) et backend sous forme de routes API Next.js (`app/api/`), Node.js 22, image Docker publiée sur GHCR et déploiement EC2 déclenché manuellement avec un SHA précis.
 
 ## 1. Prérequis et commandes locales
 
-Sur le PC, dans **Git Bash** :
+Prérequis : Node.js 22+ et npm. Pour installer les dépendances et lancer les tests :
 
 ```bash
-node --version
+npm ci
 npm test
-npm start
 ```
 
-Le projet n’a pas de dépendance npm externe. Node.js 22 est la version visée par la CI ; les tests utilisent `node:test`. L’API écoute sur le port 3000 :
+Structure :
+
+- `app/page.jsx`, `app/TaskApp.jsx` : frontend React (liste de tâches).
+- `app/api/health`, `app/api/version`, `app/api/tasks` : backend (Route Handlers Next.js).
+- `lib/tasks.js` : stockage en mémoire et validation des tâches.
+- `test/app.test.js` : tests Node natifs qui démarrent le serveur Next.js de production.
+
+En développement, un seul terminal suffit (frontend et API sur le même serveur) :
+
+```bash
+npm run dev
+```
+
+Ouvre `http://localhost:3000`. Pour lancer la version de production : `npm run build`, puis `npm start` (serveur Next.js autonome, identique à celui de l’image Docker).
+
+L’application permet d’ajouter, terminer et supprimer des tâches. L’API écoute sur le port 3000 :
 
 ```bash
 curl -i http://localhost:3000/api/health
 curl -i http://localhost:3000/api/version
+curl -i http://localhost:3000/api/tasks
 ```
 
-`/api/health` renvoie HTTP 200 et `{"status":"ok"}`. `/api/version` renvoie `{"version":"..."}`. En local, la version vaut `dev` ; dans l’image publiée, elle est fixée au SHA complet du commit lors du build.
+`/api/health` renvoie HTTP 200 et `{"status":"ok"}`. `/api/version` renvoie `{"version":"..."}`. `/api/tasks` expose l’API de gestion des tâches. Les tâches sont conservées en mémoire et sont réinitialisées au redémarrage du serveur. En local, la version vaut `dev` ; dans l’image publiée, elle est fixée au SHA complet du commit lors du build.
 
 Pour construire et essayer localement l’image destinée à Ubuntu x86-64, dans **Git Bash** avec Docker installé :
 
 ```bash
-docker build --platform linux/amd64 --build-arg APP_VERSION=dev -t mini-ci-cd-api:local .
-docker run --rm -p 3000:3000 mini-ci-cd-api:local
+docker build --platform linux/amd64 --build-arg APP_VERSION=dev -t mini-ci-cd-app:local .
+docker run --rm -p 3000:3000 mini-ci-cd-app:local
 ```
 
 Dans un deuxième terminal Git Bash, relancer les deux commandes `curl` ci-dessus.
@@ -34,7 +49,7 @@ Dans un deuxième terminal Git Bash, relancer les deux commandes `curl` ci-dessu
 
 Le workflow [ci.yml](.github/workflows/ci.yml) se déclenche sur chaque push vers `dev` ou `main`.
 
-- Le job de tests utilise Node.js 22 et exécute `npm test`.
+- Le job de tests utilise Node.js 22, installe les dépendances avec `npm ci` et exécute `npm test` (build Next.js puis tests Node natifs).
 - Seul un push sur `main`, après réussite des tests, peut lancer le job de publication.
 - La publication construit une image `linux/amd64` et lui donne le tag SHA complet du commit. Le même SHA est inscrit dans `APP_VERSION`.
 - Le job de publication utilise le `GITHUB_TOKEN` fourni par Actions avec `packages: write`. Il n’y a pas de jeton à placer dans les fichiers.

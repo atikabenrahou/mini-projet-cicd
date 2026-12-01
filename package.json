@@ -1,9 +1,20 @@
 {
-  "name": "mini-ci-cd-api",
+  "name": "mini-ci-cd-app",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test"
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "postbuild": "node -e \"require('fs').cpSync('.next/static','.next/standalone/.next/static',{recursive:true})\"",
+    "start": "node .next/standalone/server.js",
+    "test": "npm run build && node --test"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
