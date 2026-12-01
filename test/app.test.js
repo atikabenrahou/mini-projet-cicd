@@ -25,27 +25,37 @@ async function waitForServer(url, timeoutMs = 30_000) {
     if (serverProcess.exitCode !== null) {
       throw new Error(`Next.js server exited with code ${serverProcess.exitCode}`);
     }
+
     try {
       const response = await fetch(`${url}/api/health`);
       if (response.ok) return;
     } catch {
       // Serveur pas encore prêt.
     }
+
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
+
   throw new Error('Next.js server did not start in time');
 }
 
-// Démarre le serveur Next.js autonome, comme dans l'image Docker (npm test lance le build avant).
+// Démarre le serveur Next.js autonome après le build lancé par npm test.
 before(async () => {
   const port = await getFreePort();
   baseUrl = `http://127.0.0.1:${port}`;
   const standaloneServer = path.join(__dirname, '..', '.next', 'standalone', 'server.js');
+
   serverProcess = spawn(process.execPath, [standaloneServer], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, APP_VERSION: 'test-sha-123', PORT: String(port), HOSTNAME: '127.0.0.1' },
+    env: {
+      ...process.env,
+      APP_VERSION: 'test-sha-123',
+      PORT: String(port),
+      HOSTNAME: '127.0.0.1',
+    },
     stdio: 'inherit',
   });
+
   await waitForServer(baseUrl);
 });
 
@@ -56,7 +66,7 @@ after(() => {
 test('GET /api/health returns HTTP 200 and status ok', async () => {
   const response = await fetch(`${baseUrl}/api/health`);
 
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 500); // Démo CI : échec volontaire.
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
@@ -77,6 +87,7 @@ test('task API creates, updates, lists, and deletes tasks', async () => {
     body: JSON.stringify({ title: '  Écrire les tests  ' }),
   });
   assert.equal(createResponse.status, 201);
+
   const task = await createResponse.json();
   assert.equal(task.title, 'Écrire les tests');
   assert.equal(task.completed, false);
@@ -91,7 +102,9 @@ test('task API creates, updates, lists, and deletes tasks', async () => {
   const listResponse = await fetch(`${baseUrl}/api/tasks`);
   assert.deepEqual(await listResponse.json(), [{ ...task, completed: true }]);
 
-  const deleteResponse = await fetch(`${baseUrl}/api/tasks/${task.id}`, { method: 'DELETE' });
+  const deleteResponse = await fetch(`${baseUrl}/api/tasks/${task.id}`, {
+    method: 'DELETE',
+  });
   assert.equal(deleteResponse.status, 204);
   assert.deepEqual(await (await fetch(`${baseUrl}/api/tasks`)).json(), []);
 });
