@@ -97,3 +97,4 @@ Pour le rapport commun de **5 à 8 pages**, garde des captures lisibles des deux
 ## 5. Explication courte pour l’oral : Jenkins
 
 « Le `Jenkinsfile` décrit le pipeline sous forme de code versionné avec le projet. Il définit les étapes, par exemple checkout, tests, build et déploiement. L’`agent` désigne la machine ou l’exécuteur Jenkins qui réalise ces étapes et doit posséder les outils nécessaires. Un déploiement manuel paramétré demande une valeur, ici le SHA de l’image, puis déploie cette version et contrôle le résultat. Dans ce mini-projet, GitHub Actions réalise ces rôles : le workflow `ci.yml` teste et publie, tandis que `deploy.yml` est indépendant et lancé manuellement avec le tag choisi. »
+Sur la branche `dev`, le job `test` s’exécute à chaque push et le job `publish` est ignoré.
