@@ -58,7 +58,7 @@ Dans GitHub, le dépôt doit autoriser les Actions et la création de packages. 
 
 ## 3. Préparer EC2 et GitHub
 
-L’instance indiquée pour ce projet est démarrée et Docker est installé. **Son système et son architecture restent à vérifier dans la console EC2 avant l’installation du runner.** La configuration ci-dessous attend un runner Linux x86-64 portant l’étiquette `ec2-deploy`, et l’image est construite pour `linux/amd64`.
+L’instance indiquée pour ce projet est démarrée et Docker est installé. **L’instance `vm1` utilise Ubuntu Linux x86-64. Docker et le runner GitHub `ec2-deploy` y ont été installés et vérifiés. L’image est construite pour `linux/amd64`.** La configuration ci-dessous attend un runner Linux x86-64 portant l’étiquette `ec2-deploy`, et l’image est construite pour `linux/amd64`.
 
 ### Accès réseau et runner
 
